@@ -1,12 +1,16 @@
 import csv
 import os
+import sys
 import time
 from datetime import datetime
 
 import requests
 
-# TomTom API key
-API_KEY = os.getenv("TOMTOM_API_KEY", "")
+
+# Return the TomTom API key from environment at call time so changes to the env
+# (or inline runs) are picked up without reloading the module.
+def get_api_key():
+    return os.getenv("TOMTOM_API_KEY", "")
 
 # Multi-location coordinates
 LOCATIONS = [
@@ -20,12 +24,14 @@ OUTPUT_FILE = "data/processed/realtime_data.csv"
 
 
 def fetch_data(lat, lon):
-    if not API_KEY:
-        print("Missing TOMTOM_API_KEY environment variable")
+    api_key = get_api_key()
+    if not api_key:
+        print("Missing TOMTOM_API_KEY environment variable - set TOMTOM_API_KEY and retry")
         return None
+
     url = (
         "https://api.tomtom.com/traffic/services/4/flowSegmentData/absolute/10/json"
-        f"?point={lat},{lon}&key={API_KEY}"
+        f"?point={lat},{lon}&key={api_key}"
     )
 
     try:
